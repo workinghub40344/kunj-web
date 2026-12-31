@@ -74,14 +74,20 @@
         "logo": "https://kunjcreationindia.com/favicon.jpeg"
       }
     </script>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HL4E29DXW4"></script>
+    <!-- Deferred Google tag (gtag.js) to avoid blocking mobile LCP/TBT -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-    
       gtag('config', 'G-HL4E29DXW4');
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HL4E29DXW4';
+          document.head.appendChild(s);
+        }, 1500);
+      });
     </script>
   </body>
 </html>
