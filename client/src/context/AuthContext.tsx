@@ -124,9 +124,15 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   }, []);
 
   // Step 2: Firebase auth state monitor karo
-  // Agar Firebase session active hai lekin user ne browser band karke rakh
-  // to bhi silently JWT refresh ho jaayega
+  // Only subscribe to Firebase Auth when a local session exists,
+  // avoiding a 94 KiB iframe + gapi load for first-time guest visitors.
   useEffect(() => {
+    const hasStoredUser = Boolean(localStorage.getItem('userInfo'));
+    if (!hasStoredUser) {
+      setLoading(false);
+      return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         // Firebase session active hai

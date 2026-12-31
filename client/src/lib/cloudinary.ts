@@ -11,7 +11,9 @@ export const getOptimizedImage = (url: string, width: number = 800): string => {
     return url;
   }
 
-  const transform = `f_auto,q_auto,c_scale,w_${width}`;
+  const transform = width <= 480
+    ? `f_auto,q_auto:eco,c_scale,w_${width}`
+    : `f_auto,q_auto,c_scale,w_${width}`;
   return url.replace("/upload/", `/upload/${transform}/`);
 };
 
