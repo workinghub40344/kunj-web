@@ -221,8 +221,33 @@ const LatestProducts = () => {
 
   if (loading) {
     return (
-      <section className="py-16 px-4 text-center">
-        <p className="text-lg">Loading Latest Collection...</p>
+      <section className="py-16 px-4">
+        <div className="container mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+              Latest Collection
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Our most cherished Poshak and accessories, handpicked for their
+              divine beauty and craftsmanship
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            {[0, 1, 2, 3].map((idx) => (
+              <Card key={idx} className="product-card overflow-hidden">
+                <div className="aspect-square bg-neutral-100 animate-pulse" />
+                <CardContent className="p-6 space-y-3">
+                  <div className="h-5 w-2/3 bg-neutral-100 rounded animate-pulse" />
+                  <div className="h-4 w-full bg-neutral-100 rounded animate-pulse" />
+                  <div className="h-4 w-4/5 bg-neutral-100 rounded animate-pulse" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <div className="text-center">
+            <div className="inline-block h-11 w-48 rounded-md bg-neutral-100 animate-pulse" />
+          </div>
+        </div>
       </section>
     );
   }
@@ -258,6 +283,8 @@ const LatestProducts = () => {
               <div className="aspect-square overflow-hidden rounded-t-lg">
                 <img
                   src={getOptimizedImage(product.images?.[0], 480)}
+                  width={480}
+                  height={480}
                   loading="lazy"
                   alt={product.name}
                   className="w-full h-full object-cover rounded-lg"

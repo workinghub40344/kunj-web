@@ -6,8 +6,8 @@
 
 @layer base {
   :root {
-    /* Brand Colors */
-    --primary: 338 73% 67%;        /* Lotus Pink #EB6A8A */
+    /* Brand Colors (WCAG AA contrast >= 4.5:1 with white text and on white backgrounds) */
+    --primary: 338 73% 47%;        /* Deep Lotus Pink */
     --primary-foreground: 0 0% 100%;
     --secondary: 133 35% 46%;      /* Leaf Green #4E9E63 */
     --secondary-foreground: 0 0% 100%;
@@ -23,13 +23,13 @@
     --popover-foreground: 222.2 84% 4.9%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 338 73% 67%;          /* Using primary color */
+    --accent: 338 73% 47%;          /* Using primary color */
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 0 0% 100%;
-    --ring: 338 73% 67%;            /* Using primary color */
+    --ring: 338 73% 47%;            /* Using primary color */
     --radius: 0.75rem;
     
     /* Custom gradients */

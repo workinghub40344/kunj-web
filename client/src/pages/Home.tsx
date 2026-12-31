@@ -85,7 +85,7 @@ const Home = () => {
               <p className="text-lg text-neutral-300 leading-relaxed">
                 Our artisans blend traditional techniques with premium materials to ensure that each Poshak is a masterpiece of purity and grace.
               </p>
-              <Button variant="outline" className="mt-4 border-primary text-primary hover:bg-primary hover:text-white" asChild>
+              <Button variant="outline" className="mt-4 border-rose-300 text-rose-200 bg-transparent hover:bg-primary hover:border-primary hover:text-white" asChild>
                 <Link to="/about">Read Our Full Story</Link>
               </Button>
             </div>
@@ -157,7 +157,7 @@ const Home = () => {
                   <p className="text-neutral-600 italic mb-6">"{testimonial.text}"</p>
                   <div className="flex items-center justify-between border-t border-neutral-100 pt-4">
                     <span className="font-semibold text-neutral-900">{testimonial.author}</span>
-                    <span className="text-xs text-neutral-400 uppercase tracking-wider">{testimonial.location}</span>
+                    <span className="text-xs text-neutral-600 uppercase tracking-wider">{testimonial.location}</span>
                   </div>
                 </CardContent>
               </Card>

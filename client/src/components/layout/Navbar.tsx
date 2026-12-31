@@ -74,7 +74,7 @@ const Navbar = () => {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <Link to="/" className="flex items-center">
-            <img src={logo} alt="Kunj Creation" className="h-16 w-auto" />
+            <img src={logo} alt="Kunj Creation" width={95} height={64} className="h-16 w-auto" />
           </Link>
 
           <div className="hidden md:flex items-center space-x-8">
@@ -87,8 +87,8 @@ const Navbar = () => {
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center space-x-4">
-            <Link to="/cart">
-              <Button variant="ghost" size="icon" className="relative">
+            <Link to="/cart" aria-label="Shopping Cart">
+              <Button variant="ghost" size="icon" className="relative" aria-label="Shopping Cart">
                 <ShoppingCart className="h-5 w-5" />
                 {getTotalItems() > 0 && <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center text-xs bg-primary text-primary-foreground">{getTotalItems()}</Badge>}
               </Button>
@@ -139,8 +139,8 @@ const Navbar = () => {
 
           {/* Mobile Actions (Updated) */}
           <div className="md:hidden flex items-center space-x-2">
-            <Link to="/cart">
-              <Button variant="ghost" size="icon" className="relative hidden md:inline-flex">
+            <Link to="/cart" aria-label="Shopping Cart">
+              <Button variant="ghost" size="icon" className="relative hidden md:inline-flex" aria-label="Shopping Cart">
                 <ShoppingCart className="h-5 w-5 hidden md:inline-flex" />
                 {getTotalItems() > 0 && <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center text-xs bg-primary text-primary-foreground">{getTotalItems()}</Badge>}
               </Button>

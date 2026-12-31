@@ -11,7 +11,9 @@ const Footer = () => {
           <div className="space-y-4">
             <div className="flex items-center ">
               <div className="mr-1">
-                  <img src={logo} alt="Logo" 
+                  <img src={logo} alt="Kunj Creation Logo"
+                  width={95}
+                  height={64}
                   className="h-16 w-auto object-contain object-center "
                   />
               </div>
@@ -20,10 +22,10 @@ const Footer = () => {
               Premium handcrafted Radha Krishna Poshak, made with devotion and fine detailing for your beloved Thakur ji.
             </p>
             <div className="flex space-x-3">
-              <a href="https://www.instagram.com/kunj_creation_deepak?igsh=bXMzdW9iNmU4c2t5" className="text-muted-foreground hover:text-primary transition-colors">
+              <a href="https://www.instagram.com/kunj_creation_deepak?igsh=bXMzdW9iNmU4c2t5" aria-label="Follow Kunj Creation on Instagram" className="text-muted-foreground hover:text-primary transition-colors">
                 <Instagram className="h-5 w-5" />
               </a>
-              <a href="https://www.facebook.com/share/17V95tdNyX/" className="text-muted-foreground hover:text-primary transition-colors">
+              <a href="https://www.facebook.com/share/17V95tdNyX/" aria-label="Follow Kunj Creation on Facebook" className="text-muted-foreground hover:text-primary transition-colors">
                 <Facebook className="h-5 w-5" />
               </a>
             </div>

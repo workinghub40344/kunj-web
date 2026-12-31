@@ -14,3 +14,13 @@ export const getOptimizedImage = (url: string, width: number = 800): string => {
   const transform = `f_auto,q_auto,c_scale,w_${width}`;
   return url.replace("/upload/", `/upload/${transform}/`);
 };
+
+export const getResponsiveSrcSet = (
+  url: string,
+  widths: number[] = [480, 800, 1200]
+): string | undefined => {
+  if (!url || !url.includes("res.cloudinary.com") || !url.includes("/upload/")) {
+    return undefined;
+  }
+  return widths.map((w) => `${getOptimizedImage(url, w)} ${w}w`).join(", ");
+};
