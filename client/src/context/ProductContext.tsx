@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import type { Product } from '@/data/products';
 
@@ -24,27 +25,22 @@ interface ProductProviderProps {
 }
 
 export const ProductProvider = ({ children }: ProductProviderProps) => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const API_URL = import.meta.env.VITE_API_URL;
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setLoading(true);
-        const { data } = await axios.get(`${API_URL}/api/products`);
-        setProducts(data);
-        setError(null);
-      } catch (err) {
-        setError("Could not fetch products.");
-        console.error("Failed to fetch products:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProducts();
-  }, [API_URL]);
+  const {
+    data: products = [],
+    isLoading: loading,
+    isError,
+  } = useQuery<Product[]>({
+    queryKey: ['products'],
+    queryFn: async () => {
+      const { data } = await axios.get<Product[]>(`${API_URL}/api/products`);
+      return data;
+    },
+    staleTime: 60 * 1000,
+  });
+
+  const error = isError ? 'Could not fetch products.' : null;
 
   return (
     <ProductContext.Provider value={{ products, loading, error }}>

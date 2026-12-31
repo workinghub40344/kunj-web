@@ -42,14 +42,10 @@ export const ProductDetailModal = ({
   getProductPrice,
 }: ProductDetailModalProps) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [loading, setLoading] = useState(false);
   const { toast } = useToast(); // Using the hook
-  
+
   useEffect(() => {
     setCurrentImageIndex(0);
-    setLoading(true);
-    const timeout = setTimeout(() => setLoading(false), 300);
-    return () => clearTimeout(timeout);
   }, [product._id]);
 
 
@@ -121,17 +117,13 @@ export const ProductDetailModal = ({
           )}
 
           {/* Image */}
-          {loading ? (
-              <div className="w-full h-[400px] flex items-center justify-center">Loading...</div>
-            ) : (
-              <div className="aspect-square overflow-hidden rounded-lg shadow-sm">
-                <img
-                  src={getOptimizedImage(product.images?.[currentImageIndex], 800)}
-                  alt={product.name}
-                  className="w-full h-full object-cover rounded-lg"
-                />
-              </div>
-          )}
+          <div className="aspect-square overflow-hidden rounded-lg shadow-sm w-full">
+            <img
+              src={getOptimizedImage(product.images?.[currentImageIndex], 800)}
+              alt={product.name}
+              className="w-full h-full object-cover rounded-lg"
+            />
+          </div>
 
           
         
@@ -180,7 +172,7 @@ export const ProductDetailModal = ({
                   >
                     <div className="w-16 h-16 lg:w-full lg:h-20 overflow-hidden rounded-md">
                       <img
-                        src={getOptimizedImage(variant.images?.[0], 1000)}
+                        src={getOptimizedImage(variant.images?.[0], 160)}
                         loading="lazy"
                         alt={variant.name}
                         className="w-full h-full object-cover "

@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/AuthContext";
+import { getAdminAuthHeaders } from "@/lib/adminAuth";
 
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -59,7 +59,6 @@ const AddAccessoryForm: React.FC<AddAccessoryFormProps> = ({
   existingData,
   isEditing = false,
 }) => {
-  const { user: adminUser } = useAuth();
   const { toast } = useToast();
   const API_URL = import.meta.env.VITE_API_URL;
 
@@ -189,7 +188,7 @@ const AddAccessoryForm: React.FC<AddAccessoryFormProps> = ({
       const config = {
         headers: {
           "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${adminUser?.token}`,
+          ...getAdminAuthHeaders(),
         },
       };
 

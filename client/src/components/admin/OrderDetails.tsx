@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { useAuth } from "@/context/AuthContext";
+import { getAdminToken, getAdminAuthHeaders } from "@/lib/adminAuth";
 import { IOrder } from "@/data/orderType"
 import { getOptimizedImage } from "@/lib/cloudinary";
 
@@ -11,40 +11,32 @@ const OrderDetails = ({
 }: {
   orderId: string;
 }) => {
-  const { user: adminUser } = useAuth();
+  const adminToken = getAdminToken();
   const [order, setOrder] = useState<IOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const API_URL = import.meta.env.VITE_API_URL;
 
 useEffect(() => {
   const fetchOrder = async () => {
+    if (!adminToken) {
+      setLoading(false);
+      return;
+    }
     try {
       const config = {
-        headers: { Authorization: `Bearer ${adminUser?.token}` },
+        headers: getAdminAuthHeaders(),
       };
-
-      console.log("🟢 Fetching all orders...");
-      const { data }: { data: IOrder[] } = await axios.get(`${API_URL}/api/orders`, config);
-      console.log("🟢 Got all orders:", data.length);
-
-      // Find the matching order by _id or orderId
-      const foundOrder = data.find(
-        (o: IOrder) => o._id === orderId || o.orderId === orderId
-      );
-
-      if (!foundOrder) {
-        console.warn("⚠️ Order not found in fetched list!");
-      }
-
-      setOrder(foundOrder || null);
+      const { data }: { data: IOrder } = await axios.get(`${API_URL}/api/orders/${orderId}`, config);
+      setOrder(data || null);
     } catch (err) {
-      console.error("🔴 Failed to fetch order:", err);
+      console.error("Failed to fetch order:", err);
+      setOrder(null);
     } finally {
       setLoading(false);
     }
   };
   if (orderId) fetchOrder();
-}, [orderId, API_URL, adminUser]);
+}, [orderId, API_URL, adminToken]);
 
 
   if (loading)

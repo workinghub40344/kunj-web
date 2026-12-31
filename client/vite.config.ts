@@ -19,6 +19,15 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-firebase": ["firebase/app", "firebase/auth"],
+          "vendor-query": ["@tanstack/react-query", "axios"],
+        },
+      },
+    },
   },
   resolve: {
     alias: {

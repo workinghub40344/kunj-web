@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { ProductDetailModal } from "@/components/products/ProductDetailModal";
+import { useProducts } from "@/context/ProductContext";
 import type { Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/hooks/use-toast";
@@ -21,12 +21,10 @@ type ProductState = {
 };
 
 const LatestProducts = () => {
-  const API_URL = import.meta.env.VITE_API_URL;
+  // Reuse cached products from ProductContext (eliminates duplicate /api/products call)
+  const { products: allProducts, loading, error } = useProducts();
 
   // State Management
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [pagdiModalProduct, setPagdiModalProduct] = useState<Product | null>(null);
   const [productStates, setProductStates] = useState<Record<string, ProductState>>({});
@@ -34,46 +32,32 @@ const LatestProducts = () => {
   const { addToCart } = useCart();
   const { toast } = useToast();
 
-  // Data Fetching Logic
+  // Initialize default size states when products load
   useEffect(() => {
-    const fetchAllProducts = async () => {
-      try {
-        setLoading(true);
-        const { data } = await axios.get(`${API_URL}/api/products`);
-        setAllProducts(data); 
-        setError(null);
+    if (allProducts.length === 0) return;
+    const initialStates: Record<string, ProductState> = {};
+    allProducts.forEach((product: Product) => {
+      let defaultSize: string | undefined = undefined;
+      let defaultSizeType: "metal" | "marble" | undefined = undefined;
 
-        const initialStates: Record<string, ProductState> = {};
-        data.forEach((product: Product) => {
-          let defaultSize: string | undefined = undefined;
-          let defaultSizeType: "metal" | "marble" | undefined = undefined;
-
-          if (product.metal_sizes && product.metal_sizes.length > 0) {
-            defaultSize = product.metal_sizes[0].size;
-            defaultSizeType = "metal";
-          } else if (product.marble_sizes && product.marble_sizes.length > 0) {
-            defaultSize = product.marble_sizes[0].size;
-            defaultSizeType = "marble";
-          }
-          if (defaultSize) {
-            initialStates[product._id] = {
-              selectedSize: defaultSize,
-              selectedSizeType: defaultSizeType,
-              quantity: 1,
-              customization: "",
-            };
-          }
-        });
-        setProductStates(initialStates);
-      } catch (err) {
-        console.error("Failed to fetch products:", err);
-        setError("Could not load latest products.");
-      } finally {
-        setLoading(false);
+      if (product.metal_sizes && product.metal_sizes.length > 0) {
+        defaultSize = product.metal_sizes[0].size;
+        defaultSizeType = "metal";
+      } else if (product.marble_sizes && product.marble_sizes.length > 0) {
+        defaultSize = product.marble_sizes[0].size;
+        defaultSizeType = "marble";
       }
-    };
-    fetchAllProducts();
-  }, [API_URL, toast]);
+      if (defaultSize) {
+        initialStates[product._id] = {
+          selectedSize: defaultSize,
+          selectedSizeType: defaultSizeType,
+          quantity: 1,
+          customization: "",
+        };
+      }
+    });
+    setProductStates(initialStates);
+  }, [allProducts]);
 
   // Four latest products
   const latestProducts = allProducts.slice(0, 4);
@@ -273,7 +257,7 @@ const LatestProducts = () => {
             >
               <div className="aspect-square overflow-hidden rounded-t-lg">
                 <img
-                  src={getOptimizedImage(product.images?.[0], 800)}
+                  src={getOptimizedImage(product.images?.[0], 480)}
                   loading="lazy"
                   alt={product.name}
                   className="w-full h-full object-cover rounded-lg"

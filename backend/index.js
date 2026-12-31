@@ -4,6 +4,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const compression = require("compression");
 const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 const { errorHandler } = require("./middleware/errorMiddleware");
@@ -17,8 +18,12 @@ const accessoryRoutes = require('./routes/accessoryRoutes.js');
 
 const app = express();
 
-// --- Security Middleware ---
+// Trust first proxy (required for accurate IP rate limiting on Render/Railway/Nginx)
+app.set("trust proxy", 1);
+
+// --- Security & Compression Middleware ---
 app.use(helmet());
+app.use(compression());
 
 // --- CORS Configuration ---
 const allowedOrigins = [
@@ -37,10 +42,11 @@ app.use(cors({
     }
     return callback(null, true);
   },
-  credentials: true
+  credentials: true,
+  exposedHeaders: ["RateLimit-Limit", "RateLimit-Remaining", "RateLimit-Reset"]
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 // Connect to MongoDB
 connectDB();

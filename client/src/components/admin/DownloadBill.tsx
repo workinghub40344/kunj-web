@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Search, RefreshCw } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { getAdminToken, getAdminAuthHeaders } from "@/lib/adminAuth";
 import { OrderTable } from "@/components/admin/OrderTable";
 import { InvoiceModal } from "@/components/admin/InvoiceModal";
 import type { IOrder } from "@/data/orderType";
 
 
 const DownloadBill = ({ userId }: { userId?: string }) => {
-  const { user: adminUser } = useAuth();
+  const adminToken = getAdminToken();
   const API_URL = import.meta.env.VITE_API_URL;
   const [orders, setOrders] = useState<IOrder[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<IOrder | null>(null);
@@ -22,7 +22,7 @@ const DownloadBill = ({ userId }: { userId?: string }) => {
 
   useEffect(() => {
     const fetchOrders = async () => {
-      if (!adminUser?.token) {
+      if (!adminToken) {
         setLoading(false);
         return;
       }
@@ -34,8 +34,7 @@ const DownloadBill = ({ userId }: { userId?: string }) => {
           : `${API_URL}/api/orders`;
 
         const config = {
-          headers: { Authorization: `Bearer ${adminUser.token}` },
-          params: { _cacheBust: new Date().getTime() },
+          headers: getAdminAuthHeaders(),
         };
         const { data } = await axios.get(url, config);
 
@@ -48,18 +47,17 @@ const DownloadBill = ({ userId }: { userId?: string }) => {
     };
 
     fetchOrders();
-  }, [API_URL, userId, adminUser]);
+  }, [API_URL, userId, adminToken]);
   // Delete Order Function
   const handleDeleteOrder = async (orderId: string) => {
     if (!window.confirm("Are you sure you want to delete this order?")) {
       return;
     }
     try {
-      // Token ke saath config object banayein
       const config = {
-        headers: { Authorization: `Bearer ${adminUser?.token}` },
+        headers: getAdminAuthHeaders(),
       };
-      await axios.delete(`${API_URL}/api/orders/${orderId}`, config); // config ko yahan pass karein
+      await axios.delete(`${API_URL}/api/orders/${orderId}`, config);
 
       setOrders(orders.filter((order) => order._id !== orderId));
       alert("Order deleted successfully!");
@@ -78,14 +76,13 @@ const DownloadBill = ({ userId }: { userId?: string }) => {
     }
 
     try {
-      // Token ke saath config object banayein
       const config = {
-        headers: { Authorization: `Bearer ${adminUser?.token}` },
+        headers: getAdminAuthHeaders(),
       };
       const response = await axios.delete(
         `${API_URL}/api/orders/reset`,
         config
-      ); // config ko yahan pass karein
+      );
 
       alert(response.data.message);
       setOrders([]);

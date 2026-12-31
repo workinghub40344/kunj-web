@@ -136,8 +136,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         if (storedUserInfo) {
           try {
             const parsed: UserInfo = JSON.parse(storedUserInfo);
-            // Admin ka token Firebase se nahi aata, skip karo
-            if (!parsed.isAdmin) {
+            // Reuse existing valid JWT on page load to avoid unnecessary DB writes on every refresh.
+            // Expired tokens are silently refreshed on demand via refreshToken() when a 401 occurs.
+            if (!parsed.isAdmin && !parsed.token) {
               const freshFirebaseToken = await firebaseUser.getIdToken();
               const res = await axios.post(`${API_URL}/api/users/google-login`, {
                 token: freshFirebaseToken,
@@ -151,9 +152,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
                 setUser(refreshedUser);
               }
             }
-            // Admin ke liye: existing data se hi kaam chalao
           } catch {
-            // Refresh fail hua — existing token se kaam chalao
+            // Keep existing local session if refresh fails
             if (storedUserInfo) setUser(JSON.parse(storedUserInfo));
           }
         }

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Star, Shield, RefreshCw, Users, Sparkles, HeartHandshake, ArrowRight, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import BgImg from "@/assets/bg.png";
+import BgImg from "@/assets/bg.webp";
 import HeroSlider from "@/components/layout/HeroSlider";
 import LatestProducts from "@/components/products/LatestProducts";
 import SEO from "@/components/seo/SEO";

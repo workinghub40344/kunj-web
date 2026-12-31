@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 
 // JWT token generate
 const generateToken = (id) => {
-    return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    return jwt.sign({ id, role: 'admin' }, process.env.JWT_SECRET, { expiresIn: '7d' });
 };
 
 // Register
@@ -23,7 +23,8 @@ exports.registerAdmin = async (req, res) => {
             token: generateToken(admin._id)
         });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error("Admin register error:", error);
+        res.status(500).json({ message: "Server error while registering admin" });
     }
 };
 
@@ -31,6 +32,9 @@ exports.registerAdmin = async (req, res) => {
 exports.loginAdmin = async (req, res) => {
     const { username, password } = req.body; 
     try {
+        if (!username || !password) {
+            return res.status(400).json({ message: "Username and password are required" });
+        }
         const admin = await Admin.findOne({ username }); 
         if (admin && await admin.matchPassword(password)) {
             res.json({
@@ -42,6 +46,7 @@ exports.loginAdmin = async (req, res) => {
             res.status(401).json({ message: "Invalid username or password" });
         }
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error("Admin login error:", error);
+        res.status(500).json({ message: "Server error during login" });
     }
 };

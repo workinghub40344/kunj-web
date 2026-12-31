@@ -8,24 +8,33 @@ import { HelmetProvider } from "react-helmet-async";
 import { CartProvider } from "@/context/CartContext";
 import Layout from "./components/layout/Layout";
 
-// Keep static imports for components used frequently or as fallbacks
-import AdminLogin from "./pages/AdminLogin";
+// Keep static imports only for core layout and fallback
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./context/AuthContext";
 import { ProductProvider } from "./context/ProductContext";
-import MyOrders from "./components/layout/MyOrders";
-import AccessoriesPage from "./pages/AccessoriesPage";
-import AccessoriesDetailPage from "./pages/AccessoriesDetailPage";
-import OrderConfirmation from "./pages/OrderConfirmation";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60 * 1000,
+      gcTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
-// Lazy load the page components
+// Lazy load all route pages for smaller initial bundle
 const Home = lazy(() => import("./pages/Home"));
 const Products = lazy(() => import("./pages/Products"));
+const AccessoriesPage = lazy(() => import("./pages/AccessoriesPage"));
+const AccessoriesDetailPage = lazy(() => import("./pages/AccessoriesDetailPage"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Cart = lazy(() => import("./pages/Cart"));
+const OrderConfirmation = lazy(() => import("./pages/OrderConfirmation"));
+const MyOrders = lazy(() => import("./components/layout/MyOrders"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const Admin = lazy(() => import("./pages/Admin"));
 
 
@@ -52,7 +61,14 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/admin" element={<AdminLogin />} />
+            <Route
+              path="/admin"
+              element={
+                <Suspense fallback={<LoadingFallback />}>
+                  <AdminLogin />
+                </Suspense>
+              }
+            />
             
             {/* Wrapped the lazy-loaded Admin component in Suspense */}
             <Route

@@ -33,11 +33,12 @@ const AccessoriesDetailPage = () => {
     const fetchProductAndVariants = async () => {
       try {
         setLoading(true);
-        const productRes = await axios.get(`${API_URL}/api/accessories/${id}`);
-        const allAccessoriesRes = await axios.get(`${API_URL}/api/accessories`);
+        const { data } = await axios.get<{ accessory: Accessory; variants: Accessory[] }>(
+          `${API_URL}/api/accessories/${id}?withVariants=true`
+        );
 
-        setProduct(productRes.data);
-        setAllVariants(allAccessoriesRes.data);
+        setProduct(data.accessory);
+        setAllVariants(data.variants || []);
         setCurrentImageIndex(0);
       } catch (error) {
         console.error("Failed to fetch product details", error);

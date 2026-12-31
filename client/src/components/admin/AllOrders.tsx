@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import axios from "axios";
-import { useAuth } from "@/context/AuthContext";
+import { getAdminToken, getAdminAuthHeaders } from "@/lib/adminAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -31,7 +31,7 @@ const MONTHS = [
 ];
 
 const AllOrders = () => {
-  const { user: adminUser } = useAuth();
+  const adminToken = getAdminToken();
   const [orders, setOrders] = useState<IOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<IOrder | null>(null);
@@ -58,9 +58,9 @@ const AllOrders = () => {
 
   useEffect(() => {
     const fetchOrders = async () => {
-      if (adminUser?.token) {
+      if (adminToken) {
         try {
-          const config = { headers: { Authorization: `Bearer ${adminUser.token}` } };
+          const config = { headers: getAdminAuthHeaders() };
           const { data } = await axios.get(`${API_URL}/api/orders`, config);
           const sorted = data.sort(
             (a: IOrder, b: IOrder) =>
@@ -77,12 +77,12 @@ const AllOrders = () => {
       }
     };
     fetchOrders();
-  }, [adminUser, API_URL]);
+  }, [adminToken, API_URL]);
 
   const handleDeleteOrder = async (orderId: string) => {
     if (!window.confirm("Are you sure you want to delete this order?")) return;
     try {
-      const config = { headers: { Authorization: `Bearer ${adminUser?.token}` } };
+      const config = { headers: getAdminAuthHeaders() };
       await axios.delete(`${API_URL}/api/orders/${orderId}`, config);
       setOrders(orders.filter((order) => order._id !== orderId));
       if (selectedOrder?._id === orderId) setSelectedOrder(null);
@@ -96,7 +96,7 @@ const AllOrders = () => {
     if (resetConfirmText !== "DELETE") return;
     setIsResetting(true);
     try {
-      const config = { headers: { Authorization: `Bearer ${adminUser?.token}` } };
+      const config = { headers: getAdminAuthHeaders() };
       await axios.delete(`${API_URL}/api/orders/reset`, config);
       setOrders([]);
       setIsResetDialogOpen(false);

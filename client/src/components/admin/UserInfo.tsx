@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { useAuth } from "@/context/AuthContext";
+import { getAdminToken, getAdminAuthHeaders } from "@/lib/adminAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,7 @@ interface IUser {
 }
 
 const UserInfo = () => {
-    const { user: adminUser } = useAuth();
+    const adminToken = getAdminToken();
     const { toast } = useToast();
     const [users, setUsers] = useState<IUser[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
@@ -28,9 +28,9 @@ const UserInfo = () => {
 
     useEffect(() => {
         const fetchUsers = async () => {
-            if (adminUser?.token) {
+            if (adminToken) {
                 try {
-                    const config = { headers: { Authorization: `Bearer ${adminUser.token}` } };
+                    const config = { headers: getAdminAuthHeaders() };
                     const { data } = await axios.get(`${API_URL}/api/users`, config);
                     setUsers(data);
                 } catch (error) { console.error("Failed to fetch users", error); } 
@@ -40,13 +40,13 @@ const UserInfo = () => {
             }
         };
         fetchUsers();
-    }, [adminUser, API_URL]);
+    }, [adminToken, API_URL]);
 
     const handleDeleteUser = async (userId: string) => {
         if (!window.confirm("Are you sure you want to delete this user?")) return;
         
         try {
-            const config = { headers: { Authorization: `Bearer ${adminUser?.token}` } };
+            const config = { headers: getAdminAuthHeaders() };
             await axios.delete(`${API_URL}/api/users/${userId}`, config);
             setUsers(users.filter(u => u._id !== userId));
             toast({ title: "Success", description: "User deleted successfully." });

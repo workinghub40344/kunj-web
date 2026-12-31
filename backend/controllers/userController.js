@@ -1,10 +1,15 @@
+const mongoose = require('mongoose');
 const admin = require('../config/firebaseAdmin');
 const User = require('../models/userModel');
 const Order = require('../models/orderModel');
-const generateToken = require('../utils//generateTokens');
+const generateToken = require('../utils/generateTokens');
 
 exports.googleLogin = async (req, res) => {
   const { token } = req.body;
+
+  if (!token) {
+    return res.status(400).json({ message: 'Firebase token is required' });
+  }
 
   try {
     const decodedToken = await admin.auth().verifyIdToken(token);
@@ -13,9 +18,11 @@ exports.googleLogin = async (req, res) => {
     let user = await User.findOne({ email });
 
     if (user) {
-      user.name = name;
-      user.profilePicture = picture;
-      await user.save();
+      if (user.name !== name || user.profilePicture !== picture) {
+        user.name = name;
+        user.profilePicture = picture;
+        await user.save();
+      }
     } else {
       user = new User({
         name,
@@ -32,7 +39,7 @@ exports.googleLogin = async (req, res) => {
       profilePicture: user.profilePicture,
       isAdmin: user.isAdmin,
       phone: user.phone,
-      token: generateToken(user._id),
+      token: generateToken(user._id, 'user'),
     });
 
   } catch (error) {
@@ -43,15 +50,22 @@ exports.googleLogin = async (req, res) => {
 
 exports.getAllUsers = async (req, res) => {
     try {
-        const users = await User.find({}).sort({ createdAt: -1 });
+        const users = await User.find({})
+          .select("-password -__v")
+          .sort({ createdAt: -1 })
+          .lean();
         res.json(users);
     } catch (error) {
+        console.error("Error fetching users:", error);
         res.status(500).json({ message: "Error fetching users" });
     }
 };
 
 exports.deleteUser = async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ message: 'Invalid user ID' });
+        }
         const user = await User.findById(req.params.id);
         if (user) {
             await Order.deleteMany({ user: user._id });
@@ -61,6 +75,7 @@ exports.deleteUser = async (req, res) => {
             res.status(404).json({ message: 'User not found' });
         }
     } catch (error) {
+        console.error("Error deleting user:", error);
         res.status(500).json({ message: "Error deleting user" });
     }
 };

@@ -3,7 +3,7 @@ import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
-import logo from "@/assets/Logo-3.png";
+import logo from "@/assets/Logo-3.webp";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -62,7 +62,6 @@ const Navbar = () => {
       if (res.data) {
         login(res.data);
         toast({ title: "Login Successful!", description: `Welcome, ${user.displayName}` });
-        window.location.reload();
       }
     } catch (error) {
       console.error("Google login failed:", error);

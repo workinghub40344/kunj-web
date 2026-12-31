@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import AddAccessoryForm from "./AddAccessoryForm";
 import axios from "axios";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/AuthContext";
+import { getAdminAuthHeaders } from "@/lib/adminAuth";
 import { Pencil, Trash2 } from "lucide-react";
 import AccessoryDetailsModal from "@/components/admin/AccessoryDetailsModal";
 import { getOptimizedImage } from "@/lib/cloudinary";
@@ -35,7 +35,6 @@ export interface Accessory {
 const Accessories = () => {
   const API_URL = import.meta.env.VITE_API_URL;
   const { toast } = useToast();
-  const { user: adminUser } = useAuth();
 
   const [accessories, setAccessories] = useState<Accessory[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -90,7 +89,7 @@ const Accessories = () => {
     if (!confirm("Are you sure you want to delete this accessory?")) return;
     try {
       await axios.delete(`${API_URL}/api/accessories/${id}`, {
-        headers: { Authorization: `Bearer ${adminUser?.token}` },
+        headers: getAdminAuthHeaders(),
       });
       toast({
         title: "Deleted!",

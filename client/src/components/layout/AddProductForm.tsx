@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { X } from "lucide-react";
 import { SizePriceModal } from "@/components/layout/SizePriceModal";
+import { getAdminAuthHeaders } from "@/lib/adminAuth";
 import type { Product, SizeOption } from "@/data/products";
 
 
@@ -124,22 +125,29 @@ const AddProductForm = ({
     newImages.forEach((img) => formData.append("images", img));
 
     try {
+      const authHeaders = getAdminAuthHeaders();
       if (isEditMode) {
         // --- EDIT LOGIC ---
-        formData.append("imagesToRemove", JSON.stringify(imagesToRemove)); 
+        formData.append("imagesToRemove", JSON.stringify(imagesToRemove));
         const res = await axios.put(
           `${API_URL}/api/products/${productToEdit._id}`,
           formData,
           {
-            headers: { "Content-Type": "multipart/form-data" },
+            headers: {
+              "Content-Type": "multipart/form-data",
+              ...authHeaders,
+            },
           }
         );
         toast({ title: "Product updated successfully!" });
-        onProductUpdated(res.data.product); 
+        onProductUpdated(res.data.product);
       } else {
         // --- ADD LOGIC ---
         const res = await axios.post(`${API_URL}/api/products`, formData, {
-          headers: { "Content-Type": "multipart/form-data" },
+          headers: {
+            "Content-Type": "multipart/form-data",
+            ...authHeaders,
+          },
         });
         toast({ title: "Product added successfully!" });
         onProductAdded(res.data); // Use the original callback

@@ -13,6 +13,7 @@ import axios from "axios";
 import { auth, googleProvider } from "@/firebase";
 import { signInWithPopup } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
+import { getOptimizedImage } from "@/lib/cloudinary";
 
 interface user {
   _id: string;
@@ -312,7 +313,8 @@ const Cart = () => {
                 <div className="flex flex-col sm:flex-row gap-4">
                   <div className="w-full sm:w-32 h-32 flex-shrink-0 overflow-hidden rounded-lg">
                     <img
-                      src={item.image}
+                      src={getOptimizedImage(item.image, 240)}
+                      loading="lazy"
                       alt={item.productName}
                       className="w-full h-full object-cover"
                     />

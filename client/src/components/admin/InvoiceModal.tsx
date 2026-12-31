@@ -2,8 +2,6 @@ import { useRef } from "react";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import Logo from "@/assets/Logo-1.jpg";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
 import { FileDown } from "lucide-react";
 import type { IOrder } from "@/data/orderType"; 
 
@@ -20,30 +18,32 @@ export const InvoiceModal = ({
 }: InvoiceModalProps) => {
   const invoiceRef = useRef<HTMLDivElement>(null);
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     const input = invoiceRef.current;
     if (input && order) {
-      html2canvas(input, { 
-        scale: 3,
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import("html2canvas"),
+        import("jspdf"),
+      ]);
+      const canvas = await html2canvas(input, {
+        scale: 2,
         useCORS: true,
         allowTaint: false,
-        logging: true,
+        logging: false,
         imageTimeout: 0,
-      }).then((canvas) => {
-        const imgData = canvas.toDataURL("image/png");
-        const pdf = new jsPDF("p", "mm", "a4");
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-        const ratio = Math.min(pdfWidth / canvasWidth, pdfHeight / canvasHeight);
-        const imgX = (pdfWidth - canvasWidth * ratio) / 2;
-        const imgY = 15;
-
-        pdf.addImage(imgData, "JPEG", imgX, imgY, canvasWidth * ratio, canvasHeight * ratio, '', 'FAST');
-
-        pdf.save(`invoice-${order.orderId}.pdf`);
       });
+      const imgData = canvas.toDataURL("image/jpeg", 0.92);
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const canvasWidth = canvas.width;
+      const canvasHeight = canvas.height;
+      const ratio = Math.min(pdfWidth / canvasWidth, pdfHeight / canvasHeight);
+      const imgX = (pdfWidth - canvasWidth * ratio) / 2;
+      const imgY = 15;
+
+      pdf.addImage(imgData, "JPEG", imgX, imgY, canvasWidth * ratio, canvasHeight * ratio, '', 'FAST');
+      pdf.save(`invoice-${order.orderId}.pdf`);
     }
   };
 
